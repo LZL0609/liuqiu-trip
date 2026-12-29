@@ -260,7 +260,8 @@ tr.sum td{border-top:1px solid var(--ink);font-weight:700}
 .led .who{margin:2px 5px 2px 1px}
 .led p>.who:first-child{margin-left:0}
 .led .nb{white-space:nowrap}
-#ch-split{min-height:100svh}
+/* 分帳用不到地圖，手機上拿掉，一打開就是誰給誰多少錢 */
+@media (max-width:999.9px){body[data-ch="split"] .chart{display:none}}
 .steps{padding:0;list-style:none;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 12px;padding:12px 0;border-top:1px solid var(--rule)}
 .steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:700 13px/1 var(--body);margin-top:1px}
@@ -481,8 +482,8 @@ summary{cursor:pointer;padding:12px 0;font-weight:700;list-style-position:outsid
 <nav class="pn" aria-label="前後頁"><a href="#go"><small>上一頁</small>交通</a><a href="#split"><small>下一頁</small>分帳</a></nav>
 </section>
 <section class="chap" id="ch-split">
-<header class="ch"><h2>分帳</h2><div><p class="dt">12/29 23:45 總結</p><p class="ld">11 筆，一共 12,400 元，另外有 1 筆借錢。照下面給，就全部結清了。沒有特別註明的，都是五個人平分。</p></div></header>
-<h3>誰給誰</h3><ul class="pay"><li><b class="who">0</b>給<b class="who in">賴</b><span class="pr">1,014<small>元</small></span></li><li><b class="who">鐘</b>給<b class="who in">堯</b><span class="pr">1,697<small>元</small></span></li><li><b class="who">鐘</b>給<b class="who in">賴</b><span class="pr">136<small>元</small></span></li><li><b class="who">凃</b>給<b class="who in">賴</b><span class="pr">2,870<small>元</small></span></li></ul>
+<header class="ch"><h2>分帳</h2><div><p class="dt">12/29 23:45 總結</p><p class="ld">照下面給，就全部結清了。</p></div></header>
+<h3>誰給誰多少錢</h3><ul class="pay"><li><b class="who">0</b>給<b class="who in">賴</b><span class="pr">1,014<small>元</small></span></li><li><b class="who">鐘</b>給<b class="who in">堯</b><span class="pr">1,697<small>元</small></span></li><li><b class="who">鐘</b>給<b class="who in">賴</b><span class="pr">136<small>元</small></span></li><li><b class="who">凃</b>給<b class="who in">賴</b><span class="pr">2,870<small>元</small></span></li></ul><p>11 筆，一共 12,400 元，另外有 1 筆借錢。沒有特別註明的，都是五個人平分。</p>
 <h3>每個人的帳</h3><div class="tw"><table class="bal"><thead><tr><th scope="col"><span class="sr">誰</span></th><th scope="col" class="r">先付</th><th scope="col" class="r">該出</th><th scope="col" class="r">借錢</th><th scope="col" class="r">結清</th></tr></thead><tbody><tr><th scope="row"><b class="who">0</b></th><td class="n r">900</td><td class="n r">1,914</td><td class="r"></td><td class="r">再給 1,014</td></tr><tr><th scope="row"><b class="who">堯</b></th><td class="n r">4,570</td><td class="n r">2,873</td><td class="r"></td><td class="r">拿回 1,697</td></tr><tr><th scope="row"><b class="who">鐘</b></th><td class="n r">1,065</td><td class="n r">2,698</td><td class="r">借來 200</td><td class="r">再給 1,833</td></tr><tr><th scope="row"><b class="who">凃</b></th><td class="n r">0</td><td class="n r">2,870</td><td class="r"></td><td class="r">再給 2,870</td></tr><tr><th scope="row"><b class="who">賴</b></th><td class="n r">5,865</td><td class="n r">2,045</td><td class="r">借出 200</td><td class="r">拿回 4,020</td></tr><tr class="sum"><td>合計</td><td class="n r">12,400</td><td class="n r">12,400</td><td class="r"></td><td></td></tr></tbody></table></div>
 <p class="fn">除不盡的零頭，全部加完才湊成整數，每個人最多差 1 元。</p>
 <h3>每一筆</h3>
@@ -762,24 +763,26 @@ function line(id){
 }
 function show(id){
   if(cur===id)return;
-  cur=id;sel="";extra="";card.hidden=true;card.innerHTML="";
+  cur=id;sel="";extra="";card.hidden=true;card.innerHTML="";document.body.setAttribute("data-ch",id);
+  try{history.scrollRestoration=id==="split"?"manual":"auto"}catch(e){}   // 分帳重新整理也從最上面開始
   CH.forEach(function(c){$("#ch-"+c).hidden=c!==id});
   $$(".tabs a").forEach(function(a){a.getAttribute("href")==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
   $("#hint").textContent=D.hint[id];
   cancelAnimationFrame(raf);if(W)v=whole();
   line(id);refresh();
 }
+function day(){return today().slice(0,10)==="2026-12-30"?"d2":"d1"}
 function today(){try{return new Date().toLocaleString("sv-SE",{timeZone:"Asia/Taipei"})}catch(e){return""}}
 function follow(first){
   var id=decodeURIComponent(location.hash.slice(1)),el=id&&document.getElementById(id);
-  if(CH.indexOf(id)>-1){show(id);if(id==="split"&&!wide.matches)$("#ch-split").scrollIntoView();else if(!first)scrollTo(0,0);return}
+  if(CH.indexOf(id)>-1){show(id);if(!first||id==="split")scrollTo(0,0);return}
   if(el&&el.closest(".chap")){
     show(el.closest(".chap").id.slice(3));
     if(el.hidden||el.closest("[hidden]"))reset();
     requestAnimationFrame(function(){el.scrollIntoView({block:el.matches("h3")?"start":"center"});el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")});
     return;
   }
-  if(first)show(today().slice(0,10)==="2026-12-30"?"d2":"d1");
+  if(first)show(day());
 }
 addEventListener("hashchange",function(){follow(false)});
 document.addEventListener("click",function(e){
@@ -828,7 +831,7 @@ function now(){
 }
 now();setInterval(now,60000);
 
-$("#top").addEventListener("click",function(){scrollTo({top:0,behavior:calm.matches?"auto":"smooth"})});
+$("#top").addEventListener("click",function(){if(cur==="split"){location.hash=day();return}scrollTo({top:0,behavior:calm.matches?"auto":"smooth"})});
 if("ResizeObserver"in window)new ResizeObserver(resize).observe(view);else addEventListener("resize",resize);
 resize();follow(true);
 })();
