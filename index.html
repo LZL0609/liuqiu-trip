@@ -253,13 +253,15 @@ tr.sum td{border-top:1px solid var(--ink);font-weight:700}
 .pay{list-style:none;padding:0}
 .pay li{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--rule)}
 .pay .who{width:36px;height:36px;font-size:18px;margin:0}
-.pay .pr{margin-left:auto;font:400 30px/1 var(--disp)}
+/* 金額用內文的字體：標題字的 7 很像 1，轉帳會看錯 */
+.pay .pr{margin-left:auto;font:400 30px/1 var(--body)}
 .pay .pr small{font:400 14px/1 var(--body);color:var(--ink-2);margin-left:4px}
 .bal :is(th,td){vertical-align:middle}
 .led li{grid-template-columns:minmax(0,1fr) auto}
 .led .who{margin:2px 5px 2px 1px}
 .led p>.who:first-child{margin-left:0}
 .led .nb{white-space:nowrap}
+.led .pr,.bal td.n{font-family:var(--body)}
 /* 分帳用不到地圖，手機上拿掉，一打開就是誰給誰多少錢 */
 @media (max-width:999.9px){body[data-ch="split"] .chart{display:none}}
 .steps{padding:0;list-style:none;counter-reset:s}
